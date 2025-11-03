@@ -108,7 +108,6 @@ def parse_args():
 def main():
     args = parse_args()
     
-    # Build database connection
     if args.db_dsn:
         db_dsn = args.db_dsn
         db_kwargs = None

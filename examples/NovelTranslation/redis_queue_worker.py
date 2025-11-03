@@ -80,8 +80,6 @@ def process_job(job_data: dict) -> bool:
             enable_code_filter=job_data.get('enable_code_filter', False),
             target_lang_override=job_data.get('target_lang'),
             source_lang_override=job_data.get('source_lang'),
-            max_example_per_thread=job_data.get('max_workers', 300),
-            large_chunks_threshold=job_data.get('large_threshold', 20000),
         )
         
         # Execute translation workflow

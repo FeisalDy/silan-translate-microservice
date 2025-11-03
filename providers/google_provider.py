@@ -28,7 +28,7 @@ class GoogleProvider(Provider):
                 asyncio.set_event_loop(self._loop)
         except RuntimeError:
             self._loop = asyncio.new_event_loop()
-            asyncio.set_event_loop(self._loop)
+            asyncio.set_event_loop(self._loop) 
 
     def extract_texts(self, obj: Union[Translated, List[Translated], None]) -> Union[str, List[str]]:
         """
