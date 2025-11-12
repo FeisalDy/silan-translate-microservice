@@ -170,3 +170,9 @@ cython_debug/
 *.Identifier
 
 outputs/
+
+# Ignore all env files
+.env*
+
+# But keep env.example
+!.env.example
