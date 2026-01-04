@@ -14,7 +14,7 @@ def example_basic():
     print("="*60 + "\n")
 
     parser = DirectoryTranslationParser(
-        base_dir='/home/shilan/Projects/abridge-novel/data/chapters_condensed',
+        base_dir='/home/shilan/Projects/abridge-novel/data/novel_condensed/',
         folder_name='RH',
         source_lang='auto',  # Use auto-detect with chunking for better accuracy
         target_lang='en',    # Translate to English
