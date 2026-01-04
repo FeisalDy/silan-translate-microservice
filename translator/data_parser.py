@@ -37,7 +37,11 @@ from .utils import (
 from .filters import have_code, have_re_code
 
 
-if not have_internet(timeout=5):
+# Skip internet check at module import time to avoid 5-second blocking
+# The check will be performed lazily when translation actually starts
+SKIP_INTERNET_CHECK = os.getenv("SKIP_INTERNET_CHECK", "true").lower() == "true"
+
+if not SKIP_INTERNET_CHECK and not have_internet(timeout=5):
     raise ConnectTimeout("Please provide internet connection as this script require external api calls")
 
 
@@ -141,6 +145,7 @@ class DataParser(metaclass=ForceBaseCallMeta):
             self.converted_data_translated = None
 
             self.translator = translator
+            self._internet_checked = False  # Lazy check - only verify when translation starts
 
         if self.parser_callbacks:
             for callback in self.parser_callbacks:                
@@ -414,6 +419,12 @@ class DataParser(metaclass=ForceBaseCallMeta):
         This function support translation in multithread for large dataset
         (Does not maintain order for the final dataset)
         """
+
+        # Lazy internet check - only verify when translation actually starts
+        if not self._internet_checked:
+            if not have_internet(timeout=2):  # Reduced timeout from 5s to 2s
+                raise ConnectTimeout("Internet connection required for translation API calls")
+            self._internet_checked = True
 
         assert self.converted_data is not None or en_data is not None or large_chunk is not None, \
             "Please implement the convert function for DataParser " \

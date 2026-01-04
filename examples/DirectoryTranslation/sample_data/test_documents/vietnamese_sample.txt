@@ -1,0 +1,4 @@
+Xin chào! Đây là một văn bản tiếng Việt.
+Chúng tôi đang thử nghiệm hệ thống dịch thuật tự động.
+Hy vọng rằng kết quả dịch sẽ chính xác và dễ hiểu.
+

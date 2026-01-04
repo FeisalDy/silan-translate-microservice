@@ -7,5 +7,5 @@ python-Levenshtein
 pydantic
 memoization
 tenacity
-psycopg[binary]==3.1.12
+psycopg[binary]>=3.2,<4
 redis==5.0.1

@@ -91,13 +91,13 @@ class GoogleProvider(Provider):
                         result = await retry_translate(text)
                         results.append(result)
                     return results
-                
+
                 if self._loop.is_running():
                     future = asyncio.run_coroutine_threadsafe(translate_list(), self._loop)
                     translated = future.result(30)  # 30 second timeout
                 else:
                     translated = self._loop.run_until_complete(translate_list())
-                
+
                 # Filter out None values and extract text
                 valid_results = [item for item in translated if item is not None]
                 if not valid_results:
@@ -107,25 +107,25 @@ class GoogleProvider(Provider):
             else:
                 async def translate_single():
                     return await self.translator.translate(input_data, src=src, dest=dest)
-                
+
                 if self._loop.is_running():
                     future = asyncio.run_coroutine_threadsafe(translate_single(), self._loop)
                     translated = future.result(30)  # 30 second timeout
                 else:
                     translated = self._loop.run_until_complete(translate_single())
-                
+
                 return self.extract_texts(translated)
         # TypeError likely due to gender-specific translation, which has no fix yet. Please refer to
         # ssut/py-googletrans#260 for more info
         except TypeError as e:
             # print(f"Translation TypeError: {e}")
-            if data_type == "list": 
+            if data_type == "list":
                 return [fail_translation_code] * len(input_data)
             return fail_translation_code
             
         except Exception as e:
             # print(f"Translation error: {e}")
-            if data_type == "list": 
+            if data_type == "list":
                 return [fail_translation_code] * len(input_data)
             return fail_translation_code
 

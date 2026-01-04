@@ -1,0 +1,3 @@
+Hello! This is a Vietnamese text.
+We are testing an automatic translation system.
+Hopefully the translation results will be accurate and easy to understand.
