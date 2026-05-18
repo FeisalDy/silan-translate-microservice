@@ -230,7 +230,7 @@ class DataParser(metaclass=ForceBaseCallMeta):
                 else:
                     if key == self.target_fields[-1]: validated_translate_data.append(example)
 
-        safe_tqdm_write(f"\nTotal data left after filtering for translation: {len(validated_translate_data)}\n")
+        safe_tqdm_write(f"Total data left after filtering for translation: {len(validated_translate_data)}")
         self.converted_data = validated_translate_data
 
     @timeit
@@ -248,7 +248,7 @@ class DataParser(metaclass=ForceBaseCallMeta):
                 elif key == self.target_fields[-1]:
                     post_validated_translate_data.append(example)
 
-        safe_tqdm_write(f"\nTotal data left after filtering fail translation: {len(post_validated_translate_data)}\n")
+        safe_tqdm_write(f"Total data left after filtering fail translation: {len(post_validated_translate_data)}")
         self.converted_data_translated = post_validated_translate_data
 
     def __translate_per_key(self, example: Dict, translator: Provider = None, progress_idx: int = 0) -> Dict:
@@ -267,11 +267,11 @@ class DataParser(metaclass=ForceBaseCallMeta):
                 if type == "list":
                     for data in example[key]:
                         if len(data) > self.max_example_length:
-                            warnings.warn(f"Example" + example["qas_id"] + " have field len larger than {self.max_example_length}, truncating...")
+                            # safe_tqdm_write(f"Warning: Example {example['qas_id']} has field len larger than {self.max_example_length}, truncating...")
                             example[key].append(data[:self.max_example_length])
                 else:
                     if len(example[key]) > self.max_example_length:
-                        warnings.warn(f"Example" + example["qas_id"] + " have field len larger than {self.max_example_length}, truncating...")
+                        # safe_tqdm_write(f"Warning: Example {example['qas_id']} has field len larger than {self.max_example_length}, truncating...")
                         example[key] = example[key][:self.max_example_length]
 
                 if self.enable_sub_task_thread:
@@ -282,13 +282,13 @@ class DataParser(metaclass=ForceBaseCallMeta):
                             average_length_sub_task_criteria = True
                     if type == "list" and average_length_sub_task_criteria and len(example[key]) >= self.max_list_length_per_thread:
                         if self.verbose:
-                            safe_tqdm_write(f"\nSplitting {key} field which contain {len(example[key])} items on chunk {progress_idx}\n")
+                            safe_tqdm_write(f"Splitting {key} field which contain {len(example[key])} items on chunk {progress_idx}")
                         example[key] = self.__sublist_multithread_translate(example[key],
                                                                             progress_idx,
                                                                             key)
                     else:
                         if self.verbose:
-                            safe_tqdm_write(f"\nTranslating {key} field which contain string of length {len(example[key])} on chunk {progress_idx}\n")
+                            safe_tqdm_write(f"Translating {key} field which contain string of length {len(example[key])} on chunk {progress_idx}")
                         example[key] = self.__translate_texts(src_texts=example[key], translator=translator)
                 else:
                     example[key] = self.__translate_texts(src_texts=example[key], translator=translator)
@@ -460,7 +460,7 @@ class DataParser(metaclass=ForceBaseCallMeta):
 
             # Progress bar
             desc = "Translating total converted large chunk data" if large_chunk else "Translating total converted data"
-            progress_bar = tqdm(total=math.ceil(num_threads), desc=desc, position=math.ceil(num_threads)+1, leave=False)
+            progress_bar = tqdm(total=math.ceil(num_threads), desc=desc, position=0, leave=True)
 
             with ThreadPoolExecutor(max_workers=num_threads) as executor:
                 futures = []
@@ -518,6 +518,8 @@ class DataParser(metaclass=ForceBaseCallMeta):
                             futures[future_dict['idx']] = backup_future_dict
                             continue
 
+            progress_bar.close()
+
             if large_chunk:
                 if not self.converted_data_translated:
                     self.converted_data_translated = translated_data
@@ -529,7 +531,7 @@ class DataParser(metaclass=ForceBaseCallMeta):
             return None
 
         progress_bar_desc = "Translating converted data" if not desc else f"Translating converted data {desc}"
-        for example in tqdm(converted_data, desc=progress_bar_desc, colour="#add8e6", leave=False):
+        for example in tqdm(converted_data, desc=progress_bar_desc, colour="#add8e6", position=1, leave=False):
             translated_data_example = self.__translate_per_key(example,
                                                                translator,
                                                                progress_idx=int(re.findall(r'\d+', desc)[0]) if desc and re.findall(r'\d+', desc) else 0)

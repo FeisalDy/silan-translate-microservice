@@ -176,3 +176,9 @@ outputs/
 
 # But keep env.example
 !.env.example
+
+# Ignore all .txt files inside examples/ChapterTextParser recursively
+examples/ChapterTextParser/**/*.txt
+
+# Ignore all subdirectories recursively inside examples/ChapterTextParser
+examples/ChapterTextParser/**/
